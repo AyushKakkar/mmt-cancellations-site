@@ -9,7 +9,7 @@
   const pct = (v, d = 0) => (v * 100).toFixed(d) + '%';
   const eur = v => '€' + Math.round(v).toLocaleString('en-US');
 
-  const SEG_LABEL = { 'Online TA': 'Online travel agent', 'Offline TA/TO': 'Offline agent / tour operator',
+  const SEG_LABEL = { 'Online TA': 'Online agent', 'Offline TA/TO': 'Offline agent',
     Direct: 'Direct', Groups: 'Groups', Corporate: 'Corporate', Complementary: 'Complimentary', Aviation: 'Aviation' };
   const SEG_ORDER = ['Online TA', 'Offline TA/TO', 'Direct', 'Groups', 'Corporate', 'Complementary', 'Aviation'];
   const DIST_FOR = { 'Online TA': 'TA/TO', 'Offline TA/TO': 'TA/TO', Groups: 'TA/TO', Direct: 'Direct',
@@ -58,23 +58,12 @@
 
   let engine = null, sim = null, info = null, shown = 0, distTouched = false, booted = false, baseProb = 0;
 
-  /* ---------- gauge ---------- */
-  const R = 122, C = 2 * Math.PI * R;
-  const arc = $('#engArc');
-  arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C;
-  const ticks = $('#engTicks');
-  for (let i = 0; i < 60; i++) {
-    const a = (i / 60) * 2 * Math.PI - Math.PI / 2, major = i % 6 === 0, r1 = major ? 140 : 143, r2 = 150;
-    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    l.setAttribute('x1', 160 + r1 * Math.cos(a)); l.setAttribute('y1', 160 + r1 * Math.sin(a));
-    l.setAttribute('x2', 160 + r2 * Math.cos(a)); l.setAttribute('y2', 160 + r2 * Math.sin(a));
-    if (major) l.setAttribute('class', 'major');
-    ticks.appendChild(l);
-  }
+  /* ---------- readout: big number + marker on the risk ruler ---------- */
+  const mark = $('#engMark');
   let tween = null, settle = null, drawn = 0;
-  function paint(v) { drawn = v; arc.style.strokeDashoffset = C * (1 - v); $('#engPct').textContent = (v * 100).toFixed(1); }
+  function paint(v) { drawn = v; $('#engPct').textContent = (v * 100).toFixed(1); }
   function setGauge(p) {
-    const from = drawn, t0 = performance.now(), dur = reduce ? 0 : 650;
+    const from = drawn, t0 = performance.now(), dur = reduce ? 0 : 600;
     cancelAnimationFrame(tween); clearTimeout(settle);
     const step = t => {
       const k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
@@ -83,9 +72,8 @@
     };
     tween = requestAnimationFrame(step);
     settle = setTimeout(() => { cancelAnimationFrame(tween); paint(p); }, dur + 60); // lands even if frames are throttled
+    mark.style.left = (p * 100) + '%';
     shown = p;
-    const g = $('#engGauge');
-    g.classList.remove('scan'); void g.offsetWidth; g.classList.add('scan');
   }
 
   /* ---------- form ---------- */
@@ -135,8 +123,8 @@
     setGauge(r.probability);
     const core = $('#engCore');
     core.dataset.band = r.band;
-    $('#engBand').textContent = r.band.toUpperCase() + ' RISK';
-    $('#engTele').innerHTML = `computed in <b>${r.ms < 1 ? r.ms.toFixed(2) : r.ms.toFixed(1)} ms</b> · ` +
+    $('#engBand').textContent = { high: 'High risk', medium: 'Medium risk', low: 'Low risk' }[r.band];
+    $('#engTele').textContent = `Scored in ${r.ms < 1 ? r.ms.toFixed(2) : r.ms.toFixed(1)} ms · ` +
       `${r.decisions.toLocaleString('en-US')} decisions across ${r.trees} trees`;
     $('#engAction').innerHTML = {
       high: '<b>Flag it.</b> Offer the committed-price or refundable-hold option (recommendation 1) and start the commitment journey (recommendation 2).',
@@ -207,8 +195,8 @@
     const pts = t.rows.map((r, i) => [x(i + 1), y(r[1] / t.cancellations)]);
     const line = 'M' + x(0) + ',' + y(0) + ' L' + pts.map(p => p.join(',')).join(' L');
     const cur = pts[flag - 1];
-    let g = '<defs><linearGradient id="simFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(79,227,255,.35)"/>' +
-      '<stop offset="1" stop-color="rgba(79,227,255,0)"/></linearGradient></defs>';
+    let g = '<defs><linearGradient id="simFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(37,99,201,.16)"/>' +
+      '<stop offset="1" stop-color="rgba(37,99,201,0)"/></linearGradient></defs>';
     [0, .25, .5, .75, 1].forEach(v => { g += `<line class="grid" x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 3}" text-anchor="end">${v * 100}%</text>`; });
     [0, 25, 50, 75, 100].forEach(p => { g += `<text x="${x(p)}" y="${y(0) + 16}" text-anchor="middle">${p}%</text>`; });
     g += `<line class="ax" x1="${L}" x2="${W - Rr}" y1="${y(0)}" y2="${y(0)}"/>`;
@@ -223,40 +211,27 @@
   /* ---------- boot ---------- */
   async function boot() {
     if (booted) return; booted = true;
-    const boot = $('#engBoot'), log = $('#engBootLog');
-    const say = async (html, wait) => { log.innerHTML += html + '\n'; if (!reduce) await new Promise(r => setTimeout(r, wait)); };
-    if (!reduce) boot.classList.add('on');
     try {
-      await say('&gt; initialising cancellation risk engine', 220);
-      const t0 = performance.now();
-      const [mTxt, sTxt, iTxt] = await Promise.all(['model', 'simulator', 'insights'].map(n =>
-        fetch('data/model/' + n + '.json').then(r => { if (!r.ok) throw new Error(n + ': ' + r.status); return r.text(); })));
-      const model = JSON.parse(mTxt); sim = JSON.parse(sTxt); info = JSON.parse(iTxt);
+      const [model, simData, infoData] = await Promise.all(['model', 'simulator', 'insights'].map(n =>
+        fetch('data/model/' + n + '.json').then(r => { if (!r.ok) throw new Error(n + ': ' + r.status); return r.json(); })));
+      sim = simData; info = infoData;
       engine = window.RiskEngine.createEngine(model);
-      // SHAP bars explain the move from the model's starting point (its expected score) to this booking
+      // the bars explain the move from the model's starting point (its expected score) to this booking
       baseProb = 1 / (1 + Math.exp(-(model.calibration.coef * engine.bias + model.calibration.intercept)));
-      await say(`&gt; model.json loaded · ${(mTxt.length / 1024).toFixed(0)} KB in ${(performance.now() - t0).toFixed(0)} ms`, 240);
-      await say(`&gt; ${model.trees.length} gradient-boosted trees · ${info.nodes.toLocaleString('en-US')} decision nodes`, 240);
-      await say(`&gt; ${model.features.length} booking-time features · ${Object.keys(info.excluded).length} fields blocked as leakage`, 240);
-      await say('&gt; calibration: Platt, fitted on out-of-time 2016 scores', 220);
-      const self = engine.score(engine.featuresFromBooking(Object.assign({}, BASE, { arrival_date: plusDays(BASE.lead_time) })), { explain: false });
-      await say(`&gt; self-test: reference booking scored ${pct(self.probability, 1)} in ${self.ms.toFixed(2)} ms ... <b>[ OK ]</b>`, 260);
-      await say('&gt; <b>ENGINE ONLINE</b>', 420);
       init();
       status.className = 'eng-status online';
-      status.querySelector('span').textContent = `ENGINE ONLINE · ${info.nodes.toLocaleString('en-US')} NODES LOADED`;
+      status.querySelector('span').textContent =
+        `Model ready · ${model.trees.length} trees · ${info.nodes.toLocaleString('en-US')} decision points · ${model.features.length} inputs`;
     } catch (e) {
       console.error(e);
       status.className = 'eng-status offline';
-      status.querySelector('span').textContent = location.protocol === 'file:' ? 'OPEN VIA A WEB SERVER TO RUN' : 'MODEL FAILED TO LOAD';
-      await say('&gt; could not load the model files: ' + e.message, 1200);
+      status.querySelector('span').textContent = location.protocol === 'file:'
+        ? 'Open this page through a web server to run the model.' : 'The model files did not load. Refresh to try again.';
     }
-    boot.classList.add('off');
-    setTimeout(() => boot.classList.remove('on', 'off'), 650);
   }
 
   function init() {
-    $('#engVersion').textContent = `CANCELLATION RISK ENGINE v${engine.version} · TRAINED ${engine.trainedAt.slice(0, 10)}`;
+    $('#engVersion').textContent = `CANCELLATION RISK MODEL · V${engine.version} · TRAINED ${engine.trainedAt.slice(0, 10)}`;
     const cats = engine.categories;
     fillSelect(el('market_segment'), SEG_ORDER.filter(s => cats.market_segment.includes(s)), SEG_LABEL);
     fillSelect(el('customer_type'), cats.customer_type);
@@ -266,11 +241,15 @@
     const pbox = $('#engPresets');
     PRESETS.forEach(p => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name;
-      b.addEventListener('click', () => { setBooking(p.b); run(); });
+      b.addEventListener('click', () => {
+        setBooking(p.b); run();
+        pbox.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      });
       pbox.appendChild(b);
     });
     sec.querySelectorAll('.seg2 button').forEach(b => b.addEventListener('click', () => {
       sec.querySelectorAll('.seg2 button').forEach(x => x.classList.toggle('on', x === b)); run();
+      sec.querySelectorAll('#engPresets button.on').forEach(x => x.classList.remove('on'));
     }));
     form.addEventListener('input', e => {
       const n = e.target.name;
@@ -282,6 +261,7 @@
       if (n === 'distribution_channel') distTouched = true;
       if (n === 'market_segment' && !distTouched) el('distribution_channel').value = DIST_FOR[e.target.value] || 'TA/TO';
       syncOutputs(); run();
+      pbox.querySelectorAll('button.on').forEach(x => x.classList.remove('on'));
     });
     el('arrival_date').min = iso(today());
     el('arrival_date').max = plusDays(500);
@@ -298,6 +278,7 @@
 
     setBooking({});
     run();
+    pbox.firstChild.classList.add('on');
     runSim();
   }
 

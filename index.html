@@ -326,31 +326,27 @@
 </section>
 
 <!-- ============ Bonus: live cancellation risk model ============ -->
-<section class="slide navy eng" id="engine" data-n="11" aria-label="Bonus: live cancellation risk model">
-  <div class="eng-grid-bg" aria-hidden="true"></div>
-  <header class="eyebrow"><span>BONUS · BUILT BEYOND THE BRIEF</span><span id="engVersion">CANCELLATION RISK ENGINE</span></header>
+<section class="slide eng" id="engine" data-n="11" aria-label="Bonus: live cancellation risk model">
+  <header class="eyebrow"><span>BONUS · BUILT BEYOND THE BRIEF</span><span id="engVersion">CANCELLATION RISK MODEL</span></header>
 
   <div class="eng-head reveal">
-    <div>
-      <h2 class="title">The model, <em>live.</em></h2>
-      <p class="eng-lede">100 gradient-boosted decision trees, trained on 2015–16 bookings and running inside this browser tab. Build a booking and watch the risk move.</p>
-    </div>
-    <div class="eng-status" id="engStatus" role="status"><i></i><span>BOOTING ENGINE…</span></div>
+    <h2 class="title">The model, <em>live</em>.</h2>
+    <p class="eng-lede">A gradient-boosted model trained on 2015–16 bookings, running inside this page. Describe a booking and it scores the chance of cancellation before the guest has decided anything.</p>
+    <p class="eng-status" id="engStatus" role="status"><i></i><span>Loading the model…</span></p>
   </div>
 
-  <div class="eng-boot" id="engBoot" aria-hidden="true"><pre id="engBootLog"></pre></div>
-
   <div class="eng-main reveal">
-    <!-- booking console -->
-    <form class="hud eng-console" id="engForm" autocomplete="off" onsubmit="return false">
-      <div class="hud-k">BOOKING INPUT</div>
-      <div class="eng-presets" id="engPresets"></div>
+    <form class="card eng-console" id="engForm" autocomplete="off" onsubmit="return false">
+      <h3 class="card-h">Build a booking</h3>
+      <div class="eng-presets" id="engPresets" aria-label="Example bookings"></div>
       <div class="seg2" role="group" aria-label="Hotel">
         <button type="button" data-hotel="City Hotel" class="on">City hotel</button>
         <button type="button" data-hotel="Resort Hotel">Resort hotel</button>
       </div>
-      <label class="fld">Booking channel<select name="market_segment"></select></label>
-      <label class="fld">Customer type<select name="customer_type"></select></label>
+      <div class="pair">
+        <label class="fld">Booking channel<select name="market_segment"></select></label>
+        <label class="fld">Customer type<select name="customer_type"></select></label>
+      </div>
       <label class="fld rng">Days booked ahead <output name="o_lead"></output>
         <input type="range" name="lead_time" min="0" max="500" step="1"></label>
       <label class="fld">Arrival date<input type="date" name="arrival_date" required></label>
@@ -367,94 +363,84 @@
       <label class="tgl"><input type="checkbox" name="is_repeated_guest"><span></span>Repeat guest</label>
       <details class="more">
         <summary>More fields</summary>
-        <label class="fld">Distribution channel<select name="distribution_channel"></select></label>
-        <label class="fld">Meal plan<select name="meal"></select></label>
-        <label class="fld">Room type<select name="reserved_room_type"></select></label>
+        <div class="pair">
+          <label class="fld">Distribution<select name="distribution_channel"></select></label>
+          <label class="fld">Meal plan<select name="meal"></select></label>
+        </div>
         <div class="steppers">
+          <label class="stp">Room type<select name="reserved_room_type"></select></label>
           <label class="stp">Babies<input type="number" name="babies" min="0" max="3"></label>
-          <label class="stp">Past completed stays<input type="number" name="previous_bookings_not_canceled" min="0" max="30"></label>
-          <label class="stp">Days on waiting list<input type="number" name="days_in_waiting_list" min="0" max="200"></label>
+          <label class="stp">Past stays<input type="number" name="previous_bookings_not_canceled" min="0" max="30"></label>
+          <label class="stp">Waiting list days<input type="number" name="days_in_waiting_list" min="0" max="200"></label>
         </div>
       </details>
     </form>
 
-    <!-- risk core -->
-    <div class="hud eng-core" id="engCore">
-      <div class="hud-k">CANCELLATION RISK</div>
-      <div class="gauge" id="engGauge">
-        <svg viewBox="0 0 320 320" aria-hidden="true">
-          <defs>
-            <linearGradient id="gArc" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0" stop-color="#4FE3FF"/><stop offset=".45" stop-color="#FFD43F"/><stop offset="1" stop-color="#FF4D1A"/>
-            </linearGradient>
-          </defs>
-          <g id="engTicks"></g>
-          <circle class="g-track" cx="160" cy="160" r="122"/>
-          <circle class="g-arc" id="engArc" cx="160" cy="160" r="122"/>
-          <circle class="g-inner" cx="160" cy="160" r="98"/>
-        </svg>
-        <div class="g-sweep" aria-hidden="true"></div>
-        <div class="g-read">
-          <div class="g-pct"><span id="engPct">--</span><small>%</small></div>
-          <div class="g-band" id="engBand">STANDBY</div>
-        </div>
+    <div class="card eng-core" id="engCore">
+      <h3 class="card-h">Chance this booking is cancelled</h3>
+      <div class="readout">
+        <div class="big"><span id="engPct">--</span><small>%</small></div>
+        <span class="band" id="engBand">Waiting for the model</span>
       </div>
-      <div class="eng-telemetry mono" id="engTele">&nbsp;</div>
-      <div class="eng-action" id="engAction"></div>
+      <div class="ruler" aria-hidden="true">
+        <div class="ruler-track"><i class="z-low"></i><i class="z-mid"></i><i class="z-high"></i></div>
+        <span class="ruler-mark" id="engMark"></span>
+        <div class="ruler-lab"><span>0</span><span style="left:20%">20</span><span style="left:50%">50</span><span style="left:100%">100</span></div>
+      </div>
+      <p class="eng-action" id="engAction"></p>
+      <p class="eng-telemetry" id="engTele">&nbsp;</p>
       <span class="sr-only" aria-live="polite" id="engLive"></span>
     </div>
 
-    <!-- explanation -->
-    <div class="hud eng-why">
-      <div class="hud-k">WHY THE MODEL THINKS SO</div>
+    <div class="card eng-why">
+      <h3 class="card-h">Why the model says so</h3>
       <div class="why-bars" id="engWhy"></div>
-      <p class="why-note">Exact SHAP values: each bar is one field's push on this booking's score. Orange raises risk, cyan lowers it.</p>
-      <div class="why-base" aria-live="off">
-        <div><span>Model starting point</span><b id="engBase">--</b></div><i aria-hidden="true">→</i>
+      <div class="why-base">
+        <div><span>Starting point</span><b id="engBase">--</b></div>
         <div><span>This booking</span><b class="to" id="engThis">--</b></div>
       </div>
+      <p class="why-note">Each bar is one field's exact push on this score (SHAP values). <span class="up-k">Orange</span> raises risk, <span class="dn-k">blue</span> lowers it.</p>
     </div>
   </div>
 
   <div class="eng-lower reveal">
-    <!-- simulator -->
-    <div class="hud eng-sim">
-      <div class="hud-k">DEPOSIT POLICY SIMULATOR <span id="simScope" class="hud-sub"></span></div>
+    <div class="card eng-sim">
+      <h3 class="card-h">If we asked the riskiest bookings for a deposit <span id="simScope" class="card-sub"></span></h3>
       <div class="sim-grid">
         <div class="sim-ctl">
-          <label class="fld rng">Flag the riskiest <output id="oFlag"></output>
+          <label class="fld rng">Act on the riskiest <output id="oFlag"></output>
             <input type="range" id="simFlag" min="1" max="50" value="10"></label>
-          <label class="fld rng">Deterrence (assumed) <output id="oDet"></output>
+          <label class="fld rng">Cancellations a deposit prevents <output id="oDet"></output>
             <input type="range" id="simDet" min="0" max="60" value="25"></label>
-          <label class="fld rng">Abandonment (assumed) <output id="oAb"></output>
+          <label class="fld rng">Good bookings it scares off <output id="oAb"></output>
             <input type="range" id="simAb" min="0" max="30" value="5"></label>
           <label class="fld">Channel<select id="simSeg"></select></label>
           <label class="tgl"><input type="checkbox" id="simReg" checked><span></span>Regular bookings only</label>
         </div>
         <div class="sim-out">
-          <div class="kpi"><b id="kCaught">--</b><span>of all cancellations caught</span><em>measured</em></div>
-          <div class="kpi"><b id="kPrec">--</b><span>of flagged bookings cancel</span><em>measured</em></div>
-          <div class="kpi"><b id="kAvoid">--</b><span>cancellations avoided</span><em>projected</em></div>
-          <div class="kpi"><b id="kNet">--</b><span>net booking value protected</span><em>projected</em></div>
+          <div class="kpi m"><b id="kCaught">--</b><span>of all cancellations caught</span></div>
+          <div class="kpi m"><b id="kPrec">--</b><span>of flagged bookings cancel</span></div>
+          <div class="kpi p"><b id="kAvoid">--</b><span>cancellations avoided</span></div>
+          <div class="kpi p"><b id="kNet">--</b><span>net booking value kept</span></div>
+          <p class="kpi-key"><span><i class="m"></i>measured on real bookings</span><span><i class="p"></i>projected from the two assumptions</span></p>
         </div>
         <div class="sim-chart">
-          <svg id="simChart" viewBox="0 0 360 220" aria-label="Share of cancellations caught by share of bookings flagged"></svg>
+          <svg id="simChart" viewBox="0 0 360 236" aria-label="Share of cancellations caught by share of bookings flagged"></svg>
         </div>
       </div>
       <p class="sim-note" id="simNote"></p>
     </div>
 
-    <!-- model card -->
-    <div class="hud eng-card">
-      <div class="hud-k">MODEL TELEMETRY</div>
+    <div class="card eng-card">
+      <h3 class="card-h">How good it is</h3>
       <div class="tm"><b id="tAuc">--</b><span>AUC on 2017 bookings it never saw</span></div>
-      <div class="tm"><b id="tTransfer">--</b><span>AUC on a different hotel group, no retraining</span></div>
-      <div class="tm"><b id="tAcc">--</b><span>accuracy, vs <i id="tBase">--</i> by guessing</span></div>
-      <div class="tm trap"><b>100%</b><span>the score we refused: only possible by feeding the model the answer</span></div>
+      <div class="tm"><b id="tTransfer">--</b><span>AUC on a different hotel group, with no retraining</span></div>
+      <div class="tm"><b id="tAcc">--</b><span>correct, against <i id="tBase">--</i> by guessing</span></div>
+      <div class="tm trap"><b>100%</b><span>The score we refused. It is only possible by giving the model the answer.</span></div>
     </div>
   </div>
 
-  <footer class="foot"><span>Runs entirely in your browser from the trained model file. Proxy data (Hotel Booking Demand, Portugal 2015–17), not MakeMyTrip.</span><span>Bonus</span></footer>
+  <footer class="foot"><span>Runs in your browser from the trained model file. Proxy data (Hotel Booking Demand, Portugal 2015–17), not MakeMyTrip.</span><span>Bonus</span></footer>
 </section>
 
 <script src="app.js"></script>
