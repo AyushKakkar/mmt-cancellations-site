@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why are some travel bookings getting cancelled?</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800,900&f[]=satoshi@400,500,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<nav class="dots" aria-label="Slides">
+  <a href="#s1" data-label="Cover"></a>
+  <a href="#s2" data-label="Business context"></a>
+  <a href="#s3" data-label="Data and method"></a>
+  <a href="#s4" data-label="Dashboard walkthrough"></a>
+  <a href="#s5" data-label="Lead time"></a>
+  <a href="#s6" data-label="Channel"></a>
+  <a href="#s7" data-label="Commitment"></a>
+  <a href="#s8" data-label="Recommendations"></a>
+  <a href="#s9" data-label="Limitations"></a>
+  <a href="#xl" data-label="Excel workbook"></a>
+</nav>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<!-- ============ 1 / 9 ============ -->
+<section class="slide sky" id="s1" data-n="1">
+  <header class="eyebrow"><span><b>MAKEMYTRIP</b> / HOTELS LEADERSHIP REVIEW</span><span></span></header>
+  <div class="s1-grid">
+    <div class="reveal">
+      <h1 class="display">Why are some travel bookings getting <em>cancelled?</em></h1>
+      <p class="lede">An analytics review of 119,208 hotel bookings: which ones never become a stay, and what to do about it.</p>
+    </div>
+    <figure class="ticket-wrap reveal">
+      <div class="ticket" id="ticket">
+        <div class="t-head"><span>BOOKING CONFIRMATION</span><span>HOTEL / 1 ROOM</span></div>
+        <div class="t-row"><span class="t-k">BOOKED</span><strong><span class="count" data-to="113">113</span> days ahead</strong><small>median for cancelled bookings; kept ones: 45</small></div>
+        <div class="t-row"><span class="t-k">CHANNEL</span><strong>Online travel agent</strong><small>47% of all cancellations</small></div>
+        <div class="t-row"><span class="t-k">SPECIAL REQUESTS</span><strong>None</strong><small>like 76% of cancelled bookings</small></div>
+        <div class="stamp" id="stamp">CANCELLED</div>
+        <div class="t-tear"></div>
+        <div class="t-foot"><div class="barcode" aria-hidden="true"></div><p><b><span class="count" data-to="37.1" data-dec="1">37.1</span>%</b> of bookings in our data ended like this one.</p></div>
+      </div>
+      <figcaption>The typical cancelled booking, built from the data</figcaption>
+    </figure>
+  </div>
+  <footer class="foot"><span>Aadhar Gupta · Shreshth Behal · Ayush Kakkar · Kashvi Gupta · Avni</span><span>1 / 9</span></footer>
+  <div class="keyhint">Use ← → or scroll</div>
+</section>
+
+<!-- ============ 2 / 9 ============ -->
+<section class="slide navy" id="s2" data-n="2">
+  <header class="eyebrow"><span>BUSINESS CONTEXT</span><span>PROXY DATA, NOT MAKEMYTRIP'S OWN</span></header>
+  <div class="split">
+    <div class="reveal">
+      <h2 class="title">Of every 100 bookings, <em>37 never become a stay</em></h2>
+      <dl class="swd">
+        <dt>SITUATION</dt><dd>Online travel agents sell flexibility: book early, cancel free. Hotels are a core line for MakeMyTrip.</dd>
+        <dt>COMPLICATION</dt><dd>Every cancellation is inventory held, support cost and a hotel partner let down.</dd>
+        <dt>DECISION FOR LEADERSHIP</dt><dd>Where should MakeMyTrip intervene first, and with which levers?</dd>
+      </dl>
+    </div>
+    <div class="reveal">
+      <div class="waffle" id="waffle" aria-label="63 of 100 bookings checked in, 37 cancelled or no-show"></div>
+      <div class="legend">
+        <button class="lg" data-k="in"><i class="sw sw-in"></i>63 checked in</button>
+        <button class="lg" data-k="out"><i class="sw sw-out"></i>37 cancelled or no-show</button>
+      </div>
+      <div class="stats2">
+        <div><div class="big">€<span class="count" data-to="16.7" data-dec="1">16.7</span>M</div><p>of €42.7M booked room value was cancelled (39%)</p>
+          <div class="valuebar" title="€16.7M of €42.7M"><span style="--w:39%"></span></div></div>
+        <div><div class="big"><span class="count" data-to="61">61</span>%</div><p>of that lost value came through online travel agents</p>
+          <div class="valuebar"><span style="--w:61%"></span></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span>Source: Hotel Booking Demand dataset (Antonio, Almeida &amp; Nunes, 2019; Kaggle). City and resort hotel, Portugal, 2015–17.</span><span>2 / 9</span></footer>
+</section>
+
+<!-- ============ 3 / 9 ============ -->
+<section class="slide sky" id="s3" data-n="3">
+  <header class="eyebrow"><span>DATA AND METHOD</span><span>CLEANING SCRIPT + EXCEL + TABLEAU PUBLIC</span></header>
+  <h2 class="title reveal">Two raw hotel files became one validated model</h2>
+  <ol class="pipeline reveal" id="pipeline">
+    <li><i></i><h3>Source</h3><span class="mono">KAGGLE + ISO 3166</span><p>Hotel Booking Demand: 119,390 bookings, 32 fields. Country names and regions from the ISO list.</p></li>
+    <li><i></i><h3>Clean</h3><span class="mono">SCRIPT, SAVED TO EXCEL</span><p>Removed 182 invalid rows, filled 492 blanks, flagged 1,812 bad prices, built arrival dates. Every step is logged in the workbook.</p></li>
+    <li><i></i><h3>Combine</h3><span class="mono">TABLEAU</span><p>Union of the City and Resort sheets, related to a 177-country lookup on country code.</p></li>
+    <li class="last"><i></i><h3>Validate</h3><span class="mono">COUNTS AND TOTALS</span><p>Union total matches the two sheets. Count unchanged after the relationship. 44,197 cancelled.</p></li>
+  </ol>
+  <div class="equation reveal">
+    <i></i>
+    <strong><span class="count" data-to="79161">79,161</span> + <span class="count" data-to="40047">40,047</span> = <span class="count" data-to="119208">119,208</span></strong>
+    <span class="eq-cap">City bookings plus resort bookings equals the unioned total in Tableau.</span>
+  </div>
+  <div class="calls reveal">
+    <div><span class="mono">JUDGEMENT CALL</span><p>Kept 31,994 identical rows. There is no booking ID, and identical group bookings are plausible.</p></div>
+    <div><span class="mono">JUDGEMENT CALL</span><p>Did not use country or deposit type as drivers. Both are distorted by how the hotels recorded them.</p></div>
+  </div>
+  <footer class="foot"><span>Cleaning log and data dictionary are inside the submitted Excel workbook.</span><span>3 / 9</span></footer>
+</section>
+
+<!-- ============ 4 / 9 ============ -->
+<section class="slide sky" id="s4" data-n="4">
+  <header class="eyebrow"><span>DASHBOARD WALKTHROUGH</span><span>TABLEAU PUBLIC</span></header>
+  <h2 class="title reveal">One dashboard, three things to look at</h2>
+  <div class="walk">
+    <button class="wk reveal" data-act="kpi">
+      <h3>The KPI row</h3>
+      <p>119,208 bookings, 37.1% cancelled, €16.7M of value lost, 113-day median lead time for cancelled bookings.</p>
+    </button>
+    <button class="wk reveal" data-act="channel">
+      <h3>Click a channel</h3>
+      <p>Selecting Online TA filters every other view to the MakeMyTrip-like channel.</p>
+      <span class="wk-cta">▶ Select Online TA in the live dashboard</span>
+    </button>
+    <button class="wk reveal" data-act="risk">
+      <h3>The risk table</h3>
+      <p>Lead time against special requests shows where risk concentrates: 68% in the worst cell, 21% in the best.</p>
+    </button>
+  </div>
+
+  <div class="browser reveal" id="browser">
+    <div class="chrome">
+      <i></i><i></i><i></i>
+      <a class="url" href="https://public.tableau.com/app/profile/shreshth.behal/viz/MMT_Cancellations_Dashboard/BookingCancellations" target="_blank" rel="noopener">public.tableau.com/app/profile/shreshth.behal/viz/MMT_Cancellations_Dashboard/BookingCancellations</a>
+      <span class="vizstate" id="vizState">Loading live dashboard…</span>
+    </div>
+    <div class="vizbar" id="vizBar">
+      <label>Hotel
+        <select id="fHotel" disabled><option value="">(All)</option><option>City Hotel</option><option>Resort Hotel</option></select>
+      </label>
+      <label>Arrival Date Year
+        <select id="fYear" disabled><option value="">(All)</option><option>2015</option><option>2016</option><option>2017</option></select>
+      </label>
+      <label>Channel
+        <select id="fChannel" disabled><option value="">(All)</option></select>
+      </label>
+      <span class="vizbar-sp"></span>
+      <button type="button" id="resetViz">Reset</button>
+      <button type="button" id="fullViz">Fullscreen ⤢</button>
+      <a href="https://public.tableau.com/app/profile/shreshth.behal/viz/MMT_Cancellations_Dashboard/BookingCancellations" target="_blank" rel="noopener">Tableau Public ↗</a>
+    </div>
+    <div class="vizbox" id="vizBox">
+      <div class="vizstage" id="vizStage">
+        <img class="snapshot" src="assets/dashboard-snapshot.png" alt="Booking Cancellations: Where and Why dashboard (snapshot shown while the live dashboard loads)">
+        <tableau-viz id="tableauViz"
+          src="https://public.tableau.com/views/MMT_Cancellations_Dashboard/BookingCancellations"
+          toolbar="bottom" hide-tabs width="1200" height="827">
+        </tableau-viz>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span>Live dashboard link is on the last slide.</span><span>4 / 9</span></footer>
+</section>
+
+<!-- ============ 5 / 9 ============ -->
+<section class="slide sky" id="s5" data-n="5">
+  <header class="eyebrow"><span>LEAD TIME</span><span>FINDING 1 OF 3</span></header>
+  <h2 class="title reveal">The earlier the booking, the <em>weaker the commitment</em></h2>
+  <div class="s5-grid">
+    <div class="reveal">
+      <p class="chartcap mono">Share of bookings cancelled, by days between booking and arrival</p>
+      <div class="leadbars" id="leadbars"></div>
+    </div>
+    <dl class="swd dark-swd reveal">
+      <dt>WHAT</dt><dd>Cancellation climbs from 9.6% for last-week bookings to 55.5% for those made 6 to 12 months ahead.</dd>
+      <dt>SO WHAT</dt><dd>An early booking behaves like a free option. 43% of bookings are made over 90 days ahead.</dd>
+      <dt>NOW WHAT</dt><dd>Give long-lead bookings different terms from last-minute ones.</dd>
+    </dl>
+  </div>
+  <footer class="foot"><span>Overall rate 37.1%. Bookings made over 365 days ahead are 2.6% of the total. Proxy data, not MakeMyTrip.</span><span>5 / 9</span></footer>
+</section>
+
+<!-- ============ 6 / 9 ============ -->
+<section class="slide sun" id="s6" data-n="6">
+  <header class="eyebrow"><span>CHANNEL</span><span>FINDING 2 OF 3</span></header>
+  <h2 class="title reveal">Online agents: under half the bookings, <mark>61% of the lost value</mark></h2>
+  <div class="versus reveal">
+    <div><div class="huge"><span class="count" data-to="36.8" data-dec="1">36.8</span>%</div><p>of online travel agent bookings are cancelled</p></div>
+    <span class="vs mono">vs</span>
+    <div class="muted"><div class="huge"><span class="count" data-to="15.4" data-dec="1">15.4</span>%</div><p>of direct bookings are cancelled</p></div>
+  </div>
+  <p class="chartcap mono reveal">Where the €16.7M of cancelled booking value came from</p>
+  <div class="stack reveal" id="stack"></div>
+  <div class="cols3 reveal">
+    <div><span class="mono">WHAT</span><p>Online agents bring 47% of bookings, and cancel at 2.4 times the direct rate.</p></div>
+    <div><span class="mono">SO WHAT</span><p>This is MakeMyTrip's own model: easy comparison and free cancellation let guests hold a room while still shopping.</p></div>
+    <div><span class="mono">NOW WHAT</span><p>Start with the online channel. It is where the volume and the money sit.</p></div>
+  </div>
+  <footer class="foot"><span>Groups cancel at 61.1%, but 46% of those are non-refundable block bookings: a recording quirk, treated as a caveat.</span><span>6 / 9</span></footer>
+</section>
+
+<!-- ============ 7 / 9 ============ -->
+<section class="slide navy" id="s7" data-n="7">
+  <header class="eyebrow"><span>COMMITMENT</span><span>FINDING 3 OF 3</span></header>
+  <div class="s7-grid">
+    <div class="reveal">
+      <h2 class="title">The signals stack: <em>68%</em> against 21%</h2>
+      <dl class="swd">
+        <dt>WHAT</dt><dd>Bookings with no special request cancel at 47.8%. With one or more: 21.8%. Repeat guests: 14.6%.</dd>
+        <dt>SO WHAT</dt><dd>Add lead time, and online bookings split into a high-risk and a low-risk group before anyone travels.</dd>
+        <dt>NOW WHAT</dt><dd>Prompt engagement after booking, and score risk on lead time plus engagement.</dd>
+      </dl>
+    </div>
+    <div class="matrix reveal" id="matrix">
+      <span></span>
+      <button class="mh mono" data-col="0">No special request</button>
+      <button class="mh mono" data-col="1">One or more requests</button>
+      <button class="mr mono" data-row="0">Booked over<br>90 days ahead</button>
+      <div class="cell hot" data-row="0" data-col="0"><span class="tag mono">HIGHEST RISK</span><b><span class="count" data-to="68.1" data-dec="1">68.1</span>%</b><small class="mono">7,814 bookings</small></div>
+      <div class="cell" data-row="0" data-col="1"><b><span class="count" data-to="35.6" data-dec="1">35.6</span>%</b><small class="mono">12,924 bookings</small></div>
+      <button class="mr mono" data-row="1">Booked 90 days<br>or less ahead</button>
+      <div class="cell" data-row="1" data-col="0"><b><span class="count" data-to="46.6" data-dec="1">46.6</span>%</b><small class="mono">12,890 bookings</small></div>
+      <div class="cell cool" data-row="1" data-col="1"><span class="tag mono">LOWEST RISK</span><b><span class="count" data-to="21.1" data-dec="1">21.1</span>%</b><small class="mono">22,780 bookings</small></div>
+      <span></span>
+      <p class="mcap mono">Cancellation rate, online travel agent bookings only (56,408)</p>
+    </div>
+  </div>
+  <footer class="foot"><span>A request signals intent; it does not cause a guest to stay. Proxy data, not MakeMyTrip.</span><span>7 / 9</span></footer>
+</section>
+
+<!-- ============ 8 / 9 ============ -->
+<section class="slide sky" id="s8" data-n="8">
+  <header class="eyebrow"><span>RECOMMENDATIONS</span><span>BOTH FRAMED AS TESTS</span></header>
+  <h2 class="title reveal">Two moves to test on MakeMyTrip's own bookings</h2>
+  <div class="recs">
+    <article class="rec reveal">
+      <div class="rec-main">
+        <h3>Lead-time-based booking terms</h3>
+        <p>For bookings made over 90 days ahead, swap open-ended free cancellation for a choice:</p>
+        <ul><li>a lower price for committing</li><li>free cancellation only up to a set date</li><li>a small refundable hold amount</li></ul>
+      </div>
+      <aside class="rec-side">
+        <span class="mono">EVIDENCE</span><b>45–<br>68%</b><p>cancel beyond 90 days (Finding 1)</p>
+        <span class="mono">TEST</span><p>Pilot in one city cluster. Track cancellation and conversion together.</p>
+      </aside>
+    </article>
+    <article class="rec reveal">
+      <div class="rec-main">
+        <h3>Commitment nudges for silent bookings</h3>
+        <p>For online bookings with no special request, start a post-booking journey:</p>
+        <ul><li>reminders at set intervals</li><li>prompts to add a room preference, transfer or meal plan</li><li>a "still travelling?" check that frees the room early</li></ul>
+      </div>
+      <aside class="rec-side">
+        <span class="mono">EVIDENCE</span><b>48 vs<br>22%</b><p>without and with a request (Finding 3)</p>
+        <span class="mono">TEST</span><p>A/B the journey. Measure the rate and how early cancellations arrive.</p>
+      </aside>
+    </article>
+  </div>
+  <p class="why reveal"><b>Why tests, not rollouts:</b> the evidence is an association in proxy data, and tighter terms could also reduce bookings.</p>
+  <footer class="foot"><span>Proxy data, not MakeMyTrip.</span><span>8 / 9</span></footer>
+</section>
+
+<!-- ============ 9 / 9 ============ -->
+<section class="slide sky" id="s9" data-n="9">
+  <header class="eyebrow"><span>LIMITATIONS AND METHOD NOTES</span><span>QUESTIONS WELCOME</span></header>
+  <h2 class="title reveal">What this cannot tell us, and how we worked</h2>
+  <div class="s9-grid">
+    <div class="reveal">
+      <span class="mono">LIMITATIONS</span>
+      <ul class="lim">
+        <li>Proxy data: two hotels in Portugal, 2015—17. Not MakeMyTrip, not India, hotels only.</li>
+        <li>Associations, not causes. No field records why a guest cancelled.</li>
+        <li>No price-change, competitor or refund-policy data.</li>
+        <li>Booking value is price × nights. It ignores extras and rooms later resold.</li>
+        <li>Open: do flights and packages behave the same way?</li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <span class="mono">AI DISCLOSURE</span>
+      <p class="ai">Claude (Anthropic) was used to find and profile the dataset, suggest the storyline.</p>
+      <span class="mono">DASHBOARD</span>
+      <a class="dashlink" href="https://public.tableau.com/app/profile/shreshth.behal/viz/MMT_Cancellations_Dashboard/BookingCancellations" target="_blank" rel="noopener">public.tableau.com/app/profile/shreshth.behal/viz/MMT_Cancellations_Dashboard/BookingCancellations</a>
+    </div>
+    <div class="reveal">
+      <span class="mono">WHO DID WHAT</span>
+      <table class="who">
+        <tr><th>Aadhar Gupta</th><td>Data sourcing and cleaning</td></tr>
+        <tr><th>Shreshth Behal</th><td>Tableau model and validation</td></tr>
+        <tr><th>Ayush Kakkar</th><td>Dashboard design</td></tr>
+        <tr><th>Kashvi Gupta</th><td>Analysis and findings</td></tr>
+        <tr><th>Avni</th><td>Storyline, slides and recommendations</td></tr>
+      </table>
+    </div>
+  </div>
+  <footer class="foot"><span>Source: Hotel Booking Demand dataset (Antonio, Almeida &amp; Nunes, 2019; Kaggle) and ISO 3166 country list.</span><span>9 / 9</span></footer>
+</section>
+
+
+<!-- ============ Appendix: Excel workbook ============ -->
+<section class="slide paper" id="xl" data-n="10">
+  <header class="eyebrow"><span>APPENDIX</span><span>SUBMITTED EXCEL WORKBOOK</span></header>
+  <div class="xl-head reveal">
+    <h2 class="title">MMT_Cancellations_Clean.xlsx</h2>
+    <div class="xl-actions">
+      <a class="xbtn solid" href="data/MMT_Cancellations_Clean.xlsx" download>Download .xlsx (13.6 MB)</a>
+      <a class="xbtn" id="xlCsv" href="data/City_Hotel.csv" download>Download this sheet (.csv)</a>
+    </div>
+  </div>
+  <div class="excel reveal" id="excel">
+    <div class="xl-ribbon">
+      <span class="xl-logo">X</span>
+      <span class="xl-file">MMT_Cancellations_Clean.xlsx</span>
+      <label class="xl-search">Search
+        <select id="xlCol"><option value="-1">all columns</option></select>
+        <input id="xlQ" type="search" placeholder="e.g. Online TA, PRT, 2016…" autocomplete="off">
+      </label>
+    </div>
+    <div class="xl-stats" id="xlStats"></div>
+    <div class="xl-grid" id="xlGrid">
+      <table><thead id="xlHead"></thead><tbody id="xlBody"></tbody></table>
+    </div>
+    <div class="xl-tabs" id="xlTabs"></div>
+  </div>
+  <footer class="foot"><span>Cleaning log and data dictionary are inside the submitted Excel workbook.</span><span>Appendix</span></footer>
+</section>
+
+<script src="app.js"></script>
+<script src="excel.js"></script>
+</body>
+</html>

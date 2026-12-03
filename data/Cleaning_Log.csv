@@ -1,0 +1,25 @@
+Step / check,Rows
+Raw rows loaded,119390
+children missing -> 0,4
+country missing -> UNK (Unknown),488
+country code CN -> CHN,1279
+country code TMP -> TLS,3
+Rows removed: zero guests,180
+Rows removed: market segment Undefined,2
+distribution channel Undefined -> Unknown,3
+price_flag = Zero or negative,1811
+price_flag = Outlier (adr > 1000),1
+Clean rows,119208
+City_Hotel sheet rows,79161
+Resort_Hotel sheet rows,40047
+Country_Lookup rows,177
+Decisions
+"Source: Hotel Booking Demand (Antonio, Almeida & Nunes, 2019), via Kaggle / TidyTuesday mirror. Two hotels in Portugal, arrivals Jul 2015 - Aug 2017."
+Split into City_Hotel and Resort_Hotel sheets (as originally published: H2 and H1) for a Tableau union.
+"agent and company columns dropped: ID fields with 14% and 94% missing, not used in the analysis."
+"Exact duplicate rows are KEPT: there is no booking ID, and identical bookings are plausible for group/block reservations."
+Rows with zero guests removed as invalid bookings. Market segment Undefined removed.
+meal Undefined merged into SC (the source paper states both mean no meal package).
+"arrival_date built from year, month name and day of month. reservation_status_date stored as a date."
+price_flag marks adr <= 0 and adr > 1000; these rows stay in booking counts but are excluded from value calculations.
+Country_Lookup from ISO 3166 (github.com/lukes/ISO-3166-Countries-with-Regional-Codes).

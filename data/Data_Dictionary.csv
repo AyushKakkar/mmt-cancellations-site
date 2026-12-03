@@ -1,0 +1,29 @@
+Field,Meaning
+hotel,City Hotel or Resort Hotel
+is_canceled,"1 = booking cancelled or no-show, 0 = guest checked out"
+reservation_status,"Canceled, Check-Out or No-Show"
+reservation_status_date,Date the status was last set
+lead_time,Days between booking date and arrival date
+arrival_date,Planned arrival date (built in cleaning)
+stays_in_weekend_nights,Saturday/Sunday nights booked
+stays_in_week_nights,Monday-Friday nights booked
+adults,Number of adults
+children,Number of children
+babies,Number of babies
+meal,"BB bed & breakfast, HB half board, FB full board, SC no meal"
+country,ISO 3166 alpha-3 country of origin (UNK = unknown). Often corrected only at check-in
+market_segment,"Online TA = online travel agent, Offline TA/TO = travel agent / tour operator, Direct, Groups, Corporate, Complementary, Aviation"
+distribution_channel,Channel the booking came through
+is_repeated_guest,1 = guest has stayed before
+previous_cancellations,Earlier bookings this guest cancelled
+previous_bookings_not_canceled,Earlier bookings this guest kept
+reserved_room_type,Room type code booked
+assigned_room_type,Room type code given (set at check-in)
+booking_changes,Number of amendments to the booking
+deposit_type,"No Deposit, Non Refund, Refundable"
+days_in_waiting_list,Days before the booking was confirmed
+customer_type,"Transient, Transient-Party, Contract, Group"
+adr,Average daily rate in EUR (lodging revenue / nights)
+price_flag,"Valid, Zero or negative, or Outlier (added in cleaning)"
+required_car_parking_spaces,Parking spaces requested
+total_of_special_requests,"Number of special requests (twin bed, high floor...)"
