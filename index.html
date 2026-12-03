@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800,900&f[]=satoshi@400,500,700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="model/engine.css">
 <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
 </head>
 <body>
@@ -27,6 +28,7 @@
   <a href="#s8" data-label="Recommendations"></a>
   <a href="#s9" data-label="Limitations"></a>
   <a href="#xl" data-label="Excel workbook"></a>
+  <a href="#engine" data-label="Bonus: live risk model"></a>
 </nav>
 
 <div class="tip" id="tip" role="tooltip"></div>
@@ -323,7 +325,141 @@
   <footer class="foot"><span>Cleaning log and data dictionary are inside the submitted Excel workbook.</span><span>Appendix</span></footer>
 </section>
 
+<!-- ============ Bonus: live cancellation risk model ============ -->
+<section class="slide navy eng" id="engine" data-n="11" aria-label="Bonus: live cancellation risk model">
+  <div class="eng-grid-bg" aria-hidden="true"></div>
+  <header class="eyebrow"><span>BONUS · BUILT BEYOND THE BRIEF</span><span id="engVersion">CANCELLATION RISK ENGINE</span></header>
+
+  <div class="eng-head reveal">
+    <div>
+      <h2 class="title">The model, <em>live.</em></h2>
+      <p class="eng-lede">100 gradient-boosted decision trees, trained on 2015–16 bookings and running inside this browser tab. Build a booking and watch the risk move.</p>
+    </div>
+    <div class="eng-status" id="engStatus" role="status"><i></i><span>BOOTING ENGINE…</span></div>
+  </div>
+
+  <div class="eng-boot" id="engBoot" aria-hidden="true"><pre id="engBootLog"></pre></div>
+
+  <div class="eng-main reveal">
+    <!-- booking console -->
+    <form class="hud eng-console" id="engForm" autocomplete="off" onsubmit="return false">
+      <div class="hud-k">BOOKING INPUT</div>
+      <div class="eng-presets" id="engPresets"></div>
+      <div class="seg2" role="group" aria-label="Hotel">
+        <button type="button" data-hotel="City Hotel" class="on">City hotel</button>
+        <button type="button" data-hotel="Resort Hotel">Resort hotel</button>
+      </div>
+      <label class="fld">Booking channel<select name="market_segment"></select></label>
+      <label class="fld">Customer type<select name="customer_type"></select></label>
+      <label class="fld rng">Days booked ahead <output name="o_lead"></output>
+        <input type="range" name="lead_time" min="0" max="500" step="1"></label>
+      <label class="fld">Arrival date<input type="date" name="arrival_date" required></label>
+      <div class="steppers">
+        <label class="stp">Weekend nights<input type="number" name="stays_in_weekend_nights" min="0" max="10"></label>
+        <label class="stp">Weeknights<input type="number" name="stays_in_week_nights" min="0" max="20"></label>
+        <label class="stp">Adults<input type="number" name="adults" min="1" max="6"></label>
+        <label class="stp">Children<input type="number" name="children" min="0" max="5"></label>
+        <label class="stp">Special requests<input type="number" name="total_of_special_requests" min="0" max="5"></label>
+        <label class="stp">Past cancellations<input type="number" name="previous_cancellations" min="0" max="10"></label>
+      </div>
+      <label class="fld rng">Price per night <output name="o_adr"></output>
+        <input type="range" name="adr" min="20" max="400" step="1"></label>
+      <label class="tgl"><input type="checkbox" name="is_repeated_guest"><span></span>Repeat guest</label>
+      <details class="more">
+        <summary>More fields</summary>
+        <label class="fld">Distribution channel<select name="distribution_channel"></select></label>
+        <label class="fld">Meal plan<select name="meal"></select></label>
+        <label class="fld">Room type<select name="reserved_room_type"></select></label>
+        <div class="steppers">
+          <label class="stp">Babies<input type="number" name="babies" min="0" max="3"></label>
+          <label class="stp">Past completed stays<input type="number" name="previous_bookings_not_canceled" min="0" max="30"></label>
+          <label class="stp">Days on waiting list<input type="number" name="days_in_waiting_list" min="0" max="200"></label>
+        </div>
+      </details>
+    </form>
+
+    <!-- risk core -->
+    <div class="hud eng-core" id="engCore">
+      <div class="hud-k">CANCELLATION RISK</div>
+      <div class="gauge" id="engGauge">
+        <svg viewBox="0 0 320 320" aria-hidden="true">
+          <defs>
+            <linearGradient id="gArc" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#4FE3FF"/><stop offset=".45" stop-color="#FFD43F"/><stop offset="1" stop-color="#FF4D1A"/>
+            </linearGradient>
+          </defs>
+          <g id="engTicks"></g>
+          <circle class="g-track" cx="160" cy="160" r="122"/>
+          <circle class="g-arc" id="engArc" cx="160" cy="160" r="122"/>
+          <circle class="g-inner" cx="160" cy="160" r="98"/>
+        </svg>
+        <div class="g-sweep" aria-hidden="true"></div>
+        <div class="g-read">
+          <div class="g-pct"><span id="engPct">--</span><small>%</small></div>
+          <div class="g-band" id="engBand">STANDBY</div>
+        </div>
+      </div>
+      <div class="eng-telemetry mono" id="engTele">&nbsp;</div>
+      <div class="eng-action" id="engAction"></div>
+      <span class="sr-only" aria-live="polite" id="engLive"></span>
+    </div>
+
+    <!-- explanation -->
+    <div class="hud eng-why">
+      <div class="hud-k">WHY THE MODEL THINKS SO</div>
+      <div class="why-bars" id="engWhy"></div>
+      <p class="why-note">Exact SHAP values: each bar is one field's push on this booking's score. Orange raises risk, cyan lowers it.</p>
+      <div class="why-base" aria-live="off">
+        <div><span>Model starting point</span><b id="engBase">--</b></div><i aria-hidden="true">→</i>
+        <div><span>This booking</span><b class="to" id="engThis">--</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="eng-lower reveal">
+    <!-- simulator -->
+    <div class="hud eng-sim">
+      <div class="hud-k">DEPOSIT POLICY SIMULATOR <span id="simScope" class="hud-sub"></span></div>
+      <div class="sim-grid">
+        <div class="sim-ctl">
+          <label class="fld rng">Flag the riskiest <output id="oFlag"></output>
+            <input type="range" id="simFlag" min="1" max="50" value="10"></label>
+          <label class="fld rng">Deterrence (assumed) <output id="oDet"></output>
+            <input type="range" id="simDet" min="0" max="60" value="25"></label>
+          <label class="fld rng">Abandonment (assumed) <output id="oAb"></output>
+            <input type="range" id="simAb" min="0" max="30" value="5"></label>
+          <label class="fld">Channel<select id="simSeg"></select></label>
+          <label class="tgl"><input type="checkbox" id="simReg" checked><span></span>Regular bookings only</label>
+        </div>
+        <div class="sim-out">
+          <div class="kpi"><b id="kCaught">--</b><span>of all cancellations caught</span><em>measured</em></div>
+          <div class="kpi"><b id="kPrec">--</b><span>of flagged bookings cancel</span><em>measured</em></div>
+          <div class="kpi"><b id="kAvoid">--</b><span>cancellations avoided</span><em>projected</em></div>
+          <div class="kpi"><b id="kNet">--</b><span>net booking value protected</span><em>projected</em></div>
+        </div>
+        <div class="sim-chart">
+          <svg id="simChart" viewBox="0 0 360 220" aria-label="Share of cancellations caught by share of bookings flagged"></svg>
+        </div>
+      </div>
+      <p class="sim-note" id="simNote"></p>
+    </div>
+
+    <!-- model card -->
+    <div class="hud eng-card">
+      <div class="hud-k">MODEL TELEMETRY</div>
+      <div class="tm"><b id="tAuc">--</b><span>AUC on 2017 bookings it never saw</span></div>
+      <div class="tm"><b id="tTransfer">--</b><span>AUC on a different hotel group, no retraining</span></div>
+      <div class="tm"><b id="tAcc">--</b><span>accuracy, vs <i id="tBase">--</i> by guessing</span></div>
+      <div class="tm trap"><b>100%</b><span>the score we refused: only possible by feeding the model the answer</span></div>
+    </div>
+  </div>
+
+  <footer class="foot"><span>Runs entirely in your browser from the trained model file. Proxy data (Hotel Booking Demand, Portugal 2015–17), not MakeMyTrip.</span><span>Bonus</span></footer>
+</section>
+
 <script src="app.js"></script>
 <script src="excel.js"></script>
+<script src="model/engine.js"></script>
+<script src="model/ui.js"></script>
 </body>
 </html>
